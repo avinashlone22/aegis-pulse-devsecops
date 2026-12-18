@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisPulse — DevSecOps Cloud Command & Incident Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse-dot"></span>
+      <div>
+        <h1>AegisPulse</h1>
+        <p class="subtitle">DevSecOps Cloud Command & Incident Lab · eu-west-1</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="api-status-pill" class="pill pill-muted">API: Checking...</span>
+      <span id="user-badge" class="pill pill-role hidden"></span>
+      <button id="logout-btn" class="btn btn-ghost hidden" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auth Gate -->
+    <section id="auth-section" class="card auth-card">
+      <div class="auth-header">
+        <h2>Engineer Access Gate</h2>
+        <p class="muted">
+          Credentials are hashed on AWS Lambda with salted <strong>PBKDF2-HMAC-SHA256</strong>
+          and verified using signed session tokens. No secrets live in browser code.
+        </p>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-login" class="tab active" type="button">Sign In</button>
+        <button id="tab-register" class="tab" type="button">Register Account</button>
+      </div>
+
+      <form id="auth-form" class="form-stack">
+        <label>
+          Username
+          <input id="auth-username" type="text" placeholder="e.g. avinash" minlength="3" required />
+        </label>
+        <label>
+          Password
+          <input id="auth-password" type="password" placeholder="Min 6 characters" minlength="6" required />
+        </label>
+        <label id="role-group" class="hidden">
+          Account Role
+          <select id="auth-role">
+            <option value="user">User (View & Create Incidents)</option>
+            <option value="admin">Admin (Full Mitigate & Delete Access)</option>
+          </select>
+        </label>
+        <button id="auth-submit-btn" class="btn btn-primary" type="submit">Sign In</button>
+      </form>
+      <p id="auth-message" class="status-msg"></p>
+    </section>
+
+    <!-- Main Dashboard -->
+    <section id="dashboard-section" class="hidden">
+      <div class="kpi-grid">
+        <div class="card kpi">
+          <span class="kpi-label">Total Incidents</span>
+          <strong id="kpi-total" class="kpi-value">0</strong>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Open Incidents</span>
+          <strong id="kpi-open" class="kpi-value text-warn">0</strong>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Critical (SEV-1)</span>
+          <strong id="kpi-sev1" class="kpi-value text-danger">0</strong>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Pylint / Quality Gate</span>
+          <strong class="kpi-value text-ok">10.00 / 10</strong>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Incident Controls -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Log New Incident</h3>
+            <button id="simulate-btn" class="btn btn-ghost btn-sm" type="button">⚡ Simulate</button>
+          </div>
+          <form id="incident-form" class="form-stack">
+            <label>
+              Incident Title
+              <input id="inc-title" type="text" placeholder="e.g. API Gateway p99 latency spike" required />
+            </label>
+            <div class="row-2">
+              <label>
+                Service
+                <select id="inc-service">
+                  <option value="api-gateway">API Gateway</option>
+                  <option value="aws-lambda">AWS Lambda</option>
+                  <option value="dynamodb">DynamoDB</option>
+                  <option value="cloudfront-oac">CloudFront + S3</option>
+                  <option value="iam-security">IAM / Security</option>
+                </select>
+              </label>
+              <label>
+                Severity
+                <select id="inc-severity">
+                  <option value="SEV-1">SEV-1 (Critical)</option>
+                  <option value="SEV-2" selected>SEV-2 (High)</option>
+                  <option value="SEV-3">SEV-3 (Low)</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-primary" type="submit">Create Incident</button>
+          </form>
+          <p id="inc-message" class="status-msg"></p>
+        </div>
+
+        <!-- Architecture & Security Inspector -->
+        <div class="card">
+          <div class="card-head">
+            <h3>DevSecOps Architecture Inspector</h3>
+            <button id="ping-health-btn" class="btn btn-ghost btn-sm" type="button">Ping /health</button>
+          </div>
+          <ul class="inspector-list">
+            <li><span>Edge & Hosting</span><strong>CloudFront (HTTPS) + Private S3 OAC</strong></li>
+            <li><span>API & Throttling</span><strong>API Gateway HTTP API (10 rps / 20 burst)</strong></li>
+            <li><span>Compute & Auth</span><strong>Lambda Python 3.13 + PBKDF2-HMAC</strong></li>
+            <li><span>Persistence</span><strong>DynamoDB On-Demand (Single Table)</strong></li>
+            <li><span>Static Analysis</span><strong>Pylint 10/10 + SonarQube Cloud</strong></li>
+            <li><span>Observability</span><strong>CloudWatch Structured JSON Logs</strong></li>
+          </ul>
+          <pre id="health-output" class="code-box">Click "Ping /health" to inspect live telemetry.</pre>
+        </div>
+      </div>
+
+      <!-- Incidents Table -->
+      <div class="card">
+        <div class="card-head wrap">
+          <h3>Live Incident Stream</h3>
+          <div class="filters">
+            <select id="filter-severity">
+              <option value="ALL">All Severities</option>
+              <option value="SEV-1">SEV-1</option>
+              <option value="SEV-2">SEV-2</option>
+              <option value="SEV-3">SEV-3</option>
+            </select>
+            <select id="filter-status">
+              <option value="ALL">All Statuses</option>
+              <option value="OPEN">OPEN</option>
+              <option value="MITIGATED">MITIGATED</option>
+            </select>
+            <button id="refresh-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Service</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Reported By</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="incidents-tbody">
+              <tr><td colspan="7" class="muted center">Loading incidents...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
