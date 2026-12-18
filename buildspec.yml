@@ -7,6 +7,7 @@ env:
     FRONTEND_BUCKET: aegis-pulse-frontend-eu-west-1
     CLOUDFRONT_DIST_ID: E1C0KKV4ZZU85U
     SONAR_HOST_URL: https://sonarcloud.io
+    SONAR_SCANNER_VERSION: 8.5.0.16571
   secrets-manager:
     SONAR_TOKEN: aegis-pulse/sonar-token
 
@@ -16,7 +17,7 @@ phases:
       python: 3.13
     commands:
       - pip install --upgrade pip pylint
-      - curl -sSLo sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-latest-linux-x64.zip
+      - curl -fsSLo sonar-scanner.zip "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-${SONAR_SCANNER_VERSION}-linux-x64.zip"
       - unzip -q sonar-scanner.zip && mv sonar-scanner-* /usr/local/sonar-scanner
       - ln -sf /usr/local/sonar-scanner/bin/sonar-scanner /usr/local/bin/sonar-scanner
 
