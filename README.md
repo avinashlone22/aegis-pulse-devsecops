@@ -2,6 +2,8 @@
 AegisPulse — DevSecOps Cloud Command &amp; Incident Lab (HTML/CSS/JS, Python, AWS Serverless, CloudFront OAC, Pylint &amp; SonarQube)
 # AegisPulse — Serverless Incident Tracking & DevSecOps Pipeline
 
+AegisPulse is a serverless incident-tracking dashboard deployed in AWS (eu-west-1) using Amazon S3, Amazon CloudFront, Amazon API Gateway, AWS Lambda (Python 3.13), Amazon DynamoDB, AWS CodePipeline, AWS CodeBuild, AWS IAM, and Amazon CloudWatch. Every push to GitHub main triggers an automated build running Pylint (10.00/10), unit tests, SonarQube Cloud scanning, Lambda deployment, S3 frontend sync, and CloudFront cache invalidation. Verified live with HTTP 200 responses on both the frontend and /health API, plus end-to-end registration, login token issuance, and incident CRUD operations.
+
 AegisPulse is a serverless IT incident-tracking dashboard and automated DevSecOps CI/CD pipeline built and deployed on **AWS (`eu-west-1`)**. Users can register, authenticate with signed Bearer tokens, and report, filter, update, or remove operational incidents (`SEV-1` to `SEV-3`, `OPEN` / `MITIGATED`) through a static web dashboard backed by serverless AWS services.
 
 ---
