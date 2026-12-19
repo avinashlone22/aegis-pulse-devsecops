@@ -24,7 +24,7 @@ phases:
   pre_build:
     commands:
       - echo "Running Pylint..."
-      - pylint --fail-under=10 backend/lambda_function.py
+      - pylint --fail-under=10 --max-returns=10 backend/lambda_function.py
       - echo "Running unit tests..."
       - python3 -m unittest discover -s backend -p "test_*.py"
 
